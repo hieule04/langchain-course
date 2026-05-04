@@ -1,14 +1,14 @@
+import sys
 from dotenv import load_dotenv
 from langchain_core.prompts import PromptTemplate
-from langchain_google_genai import GoogleGenerativeAI
+from langchain_core.output_parsers import StrOutputParser
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_ollama import ChatOllama
 load_dotenv()
 
-
-def fix_mojibake(text: str) -> str:
-    try:
-        return text.encode("latin1").decode("utf-8")
-    except (UnicodeEncodeError, UnicodeDecodeError):
-        return text
+# Hỗ trợ hiển thị tiếng Việt trên Terminal Windows
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
 
 
 def main():
@@ -21,18 +21,19 @@ Các quan điểm chính trị của Trump được mô tả là theo chủ ngh�
 
 Trong nhiệm kỳ tổng thống của mình, Trump đã ra lệnh cấm đi lại đối với công dân từ một số quốc gia đa số theo đạo Hồi, với lý do lo ngại về an ninh; sau những thách thức pháp lý, Tòa án Tối cao đã giữ nguyên bản sửa đổi lần thứ ba của chính sách. Ông đã ban hành một gói cắt giảm thuế cho các cá nhân và doanh nghiệp, bãi bỏ hình phạt ủy nhiệm bảo hiểm y tế cá nhân. Ông bổ nhiệm Neil Gorsuch, Brett Kavanaugh và Amy Coney Barrett vào Tòa án Tối cao. Về chính sách đối ngoại, Trump đã theo đuổi chương trình nghị sự Nước Mỹ trên hết, rút Mỹ khỏi các cuộc đàm phán thương mại Đối tác xuyên Thái Bình Dương, Thỏa thuận Paris về biến đổi khí hậu và thỏa thuận hạt nhân Iran. Ông đã áp đặt thuế nhập khẩu gây ra cuộc chiến thương mại với Trung Quốc, rút quân đội Mỹ khỏi miền bắc Syria và gặp gỡ ba lần để đàm phán hòa bình với nhà lãnh đạo Triều Tiên Kim Jong-un, nhưng các cuộc đàm phán về phi hạt nhân hóa đã đổ vỡ vào năm 2019. Trump cũng công nhận Jerusalem là thủ đô của Israel và làm trung gian cho hiệp định hòa bình Israel – Các Tiểu vương quốc Ả Rập Thống nhất, các chính sách khiến một số người gọi ông là Tổng thống Hoa Kỳ thân Israel nhất trong lịch sử.[3][4]
 
-Một cuộc điều tra của luật sư đặc biệt do Robert Mueller dẫn đầu cho thấy Trump và chiến dịch tranh cử của ông hoan nghênh và khuyến khích Nga can thiệp vào cuộc bầu cử tổng thống năm 2016 với niềm tin rằng điều đó sẽ có lợi về mặt chính trị, nhưng không tìm thấy đủ bằng chứng để buộc tội ông đã liên minh với Nga. Mueller cũng đã điều tra Trump về tội cản trở công lý, nhưng báo cáo của ông không kết tội cũng như minh oan cho Trump về tội danh đó. Sau khi Trump trưng cầu cuộc điều tra của đối thủ chính trị Ukraine (Joe Biden, người sau này trở thành đối thủ của ông trong cuộc bầu cử tổng thống năm 2020), Hạ viện đã luận tội ông vào tháng 12 năm 2019 vì tội lạm dụng quyền lực và cản trở Quốc hội. Thượng viện đã tuyên bố trắng án cho cả hai tội danh này vào tháng 2 năm 2020.
+Một cuộc điều tra của luật sư đặc biệt do Robert Mueller dẫn đầu cho thấy Trump và chiến dịch tranh cử của ông hoan nghênh và khuyến khích Nga can thiệp vào cuộc bầu cử tổng thống năm 2016 với niềm tin rằng điều đó sẽ có lợi về mặt chính trị, nhưng không tìm thấy đủ bằng chứng để buộc tội ông đã liên minh với Nga. Mueller cũng đã điều tra Trump về tội cản trước công lý, nhưng báo cáo của ông không kết tội cũng như minh oan cho Trump về tội danh đó. Sau khi Trump trưng cầu cuộc điều tra của đối thủ chính trị Ukraine (Joe Biden, người sau này trở thành đối thủ của ông trong cuộc bầu cử tổng thống năm 2020), Hạ viện đã luận tội ông vào tháng 12 năm 2019 vì tội lạm dụng quyền lực và cản trở Quốc hội. Thượng viện đã tuyên bố trắng án cho cả hai tội danh này vào tháng 2 năm 2020.
 
 Vào cuối nhiệm kỳ, Trump phản ứng chậm trễ trước đại dịch COVID-19; ông đã hạ thấp mối đe dọa, phớt lờ và không lưu ý đến nhiều khuyến nghị từ các quan chức y tế, và quảng bá thông tin sai lệch về các phương pháp điều trị chưa được chứng minh và tính sẵn có của xét nghiệm. Trump tái tranh cử trong cuộc bầu cử tổng thống Hoa Kỳ năm 2020, đại diện cho Đảng Cộng hòa, và thua cử sau Joe Biden, ứng cử viên của Đảng Dân chủ. Những người ủng hộ Trump cho rằng cuộc bầu cử đã có gian lận, dẫn tới Bạo loạn tại Điện Capitol Hoa Kỳ 2021 khi những người ủng hộ Trump xông vào phá hoại và chiếm giữ một phần trụ sở Quốc hội Mỹ. Sau vụ việc, Tổng thống Trump bị đề nghị luận tội vào ngày 13 tháng 1 năm 2021, khiến ông là Tổng thống Mỹ duy nhất từng bị luận tội hai lần.[5][6]
 """
-    information = fix_mojibake(information)
-    summary_template = """given the following information, write a concise summary in Vietnamese:
+    information = information.strip()
+    summary_template = """Viết một đoạn tóm tắt ngắn gọn về những thông tin sau đây:
 {information}
 """
     summary_prompt_template = PromptTemplate(input_variables=["information"], template=summary_template)
 
-    llm = GoogleGenerativeAI(temperature=0.3, model="gemini-2.5-pro")
-    chain = summary_prompt_template | llm
+    llm = ChatGoogleGenerativeAI(temperature=0.3, model="gemini-flash-latest")
+    #llm = ChatOllama(temperature=0.0, model="gemma3:270m")
+    chain = summary_prompt_template | llm | StrOutputParser()
     response = chain.invoke({"information": information})
     print(response)
 
